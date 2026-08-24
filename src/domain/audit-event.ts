@@ -25,4 +25,3 @@ export function createAuditEvent(input: Omit<AuditEvent, "id">): AuditEvent {
     id: crypto.randomUUID(),
   };
 }
-

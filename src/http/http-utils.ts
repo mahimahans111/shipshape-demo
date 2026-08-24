@@ -25,4 +25,3 @@ export function routeParameter(pathname: string, pattern: RegExp): string | unde
   const value = pathname.match(pattern)?.[1];
   return value ? decodeURIComponent(value) : undefined;
 }
-

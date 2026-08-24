@@ -30,4 +30,3 @@ export class RecordingApprovalNotifier implements ApprovalNotifier {
     this.messages.push({ type: "decision", request: structuredClone(request) });
   }
 }
-

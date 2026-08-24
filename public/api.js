@@ -49,4 +49,3 @@ export async function promoteRelease(requestId, actor) {
 export async function releaseAudit(releaseId) {
   return (await request(`/api/releases/${releaseId}/audit`)).events;
 }
-

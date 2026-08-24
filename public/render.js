@@ -187,4 +187,3 @@ export function auditDialog(events) {
       }
     </div>`;
 }
-

@@ -19,4 +19,3 @@ export class InMemoryAuditRepository implements AuditRepository {
       .sort((left, right) => left.occurredAt.localeCompare(right.occurredAt));
   }
 }
-

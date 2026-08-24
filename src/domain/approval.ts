@@ -128,4 +128,3 @@ export function deriveApprovalStatus(
 export function calculateExpiry(createdAt: Date, expiresAfterHours: number): string {
   return new Date(createdAt.getTime() + expiresAfterHours * 60 * 60 * 1_000).toISOString();
 }
-

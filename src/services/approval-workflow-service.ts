@@ -187,4 +187,3 @@ export class ApprovalWorkflowService {
     return promoted;
   }
 }
-

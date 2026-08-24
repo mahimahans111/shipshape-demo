@@ -46,4 +46,3 @@ export class InMemoryApprovalRepository implements ApprovalRepository {
     this.#requests.set(request.id, structuredClone(request));
   }
 }
-

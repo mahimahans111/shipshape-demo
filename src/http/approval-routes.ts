@@ -94,4 +94,3 @@ export function createApprovalRoutes(dependencies: ApprovalRouteDependencies) {
     return false;
   };
 }
-

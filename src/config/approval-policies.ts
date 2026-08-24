@@ -22,4 +22,3 @@ export function policyFor(environment: Environment): ApprovalPolicy | undefined 
   const policy = policies[environment];
   return policy ? structuredClone(policy) : undefined;
 }
-
