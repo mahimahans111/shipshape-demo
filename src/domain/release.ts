@@ -12,6 +12,7 @@ export type Release = {
   owner: string;
   createdAt: string;
   updatedAt: string;
+  pendingApprovalId?: string;
 };
 
 export type CreateReleaseInput = Pick<Release, "service" | "version" | "owner">;
@@ -30,4 +31,3 @@ export function validateCreateRelease(input: CreateReleaseInput): string[] {
 
   return errors;
 }
-

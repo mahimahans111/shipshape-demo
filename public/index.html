@@ -8,17 +8,36 @@
   </head>
   <body>
     <main>
-      <header>
+      <header class="page-header">
         <div>
           <span class="eyebrow">Release control</span>
           <h1>Shipshape</h1>
-          <p>See what is moving toward production.</p>
+          <p>Release confidence, without the spreadsheet archaeology.</p>
         </div>
         <button id="refresh">Refresh</button>
       </header>
-      <section id="releases" class="release-grid" aria-live="polite"></section>
+      <section class="section-block">
+        <div class="section-heading">
+          <div><span class="eyebrow">Pipeline</span><h2>Active releases</h2></div>
+          <nav class="filters" aria-label="Filter releases">
+            <button class="filter active" data-filter="all">All</button>
+            <button class="filter" data-filter="development">Development</button>
+            <button class="filter" data-filter="staging">Staging</button>
+            <button class="filter" data-filter="production">Production</button>
+          </nav>
+        </div>
+        <div id="releases" class="release-grid" aria-live="polite"></div>
+      </section>
+
+      <section class="section-block">
+        <div class="section-heading">
+          <div><span class="eyebrow">Human gates</span><h2>Waiting for review <b id="approval-count" class="count">0</b></h2></div>
+        </div>
+        <div id="approvals" class="approval-grid" aria-live="polite"></div>
+      </section>
     </main>
+    <dialog id="detail-dialog"></dialog>
+    <div id="toast" role="status"></div>
     <script type="module" src="/app.js"></script>
   </body>
 </html>
-
