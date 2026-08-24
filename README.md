@@ -18,5 +18,9 @@ Open `http://localhost:3000`.
 
 - `GET /api/releases` lists releases.
 - `POST /api/releases` creates a release.
-- `POST /api/releases/:id/promote` moves a release to its next environment.
+- `POST /api/releases/:id/approval-requests` starts an environment approval.
+- `POST /api/approval-requests/:id/decisions` records a reviewer decision.
+- `POST /api/approval-requests/:id/promote` promotes an approved release.
+- `GET /api/releases/:id/audit` returns the release decision history.
 
+Promotion policies live in `src/config/approval-policies.ts`. Staging requires one approval; production requires two. Every request and decision is retained in an append-only audit stream.

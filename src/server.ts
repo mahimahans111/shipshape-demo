@@ -2,6 +2,10 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { InMemoryReleaseRepository } from "./repositories/release-repository.ts";
+import { InMemoryApprovalRepository } from "./repositories/approval-repository.ts";
+import { InMemoryAuditRepository } from "./repositories/audit-repository.ts";
+import { ConsoleApprovalNotifier } from "./services/approval-notifier.ts";
+import { ApprovalWorkflowService } from "./services/approval-workflow-service.ts";
 import { ReleaseService } from "./services/release-service.ts";
 import { createRouter } from "./http/router.ts";
 
@@ -19,7 +23,20 @@ const repository = new InMemoryReleaseRepository([
   },
 ]);
 const releases = new ReleaseService(repository);
-const api = createRouter(releases);
+const approvalRepository = new InMemoryApprovalRepository();
+const auditRepository = new InMemoryAuditRepository();
+const approvalWorkflow = new ApprovalWorkflowService(
+  repository,
+  approvalRepository,
+  auditRepository,
+  new ConsoleApprovalNotifier(),
+);
+const api = createRouter({
+  releaseService: releases,
+  releaseRepository: repository,
+  approvalWorkflow,
+  auditRepository,
+});
 const publicDirectory = fileURLToPath(new URL("../public/", import.meta.url));
 
 const server = createServer(async (request, response) => {
@@ -43,4 +60,3 @@ const server = createServer(async (request, response) => {
 
 const port = Number(process.env.PORT ?? 3000);
 server.listen(port, () => console.log(`Shipshape is running at http://localhost:${port}`));
-

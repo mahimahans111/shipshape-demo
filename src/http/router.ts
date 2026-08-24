@@ -1,32 +1,38 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import type { AuditRepository } from "../repositories/audit-repository.ts";
+import type { ReleaseRepository } from "../repositories/release-repository.ts";
+import type { ApprovalWorkflowService } from "../services/approval-workflow-service.ts";
 import type { ReleaseService } from "../services/release-service.ts";
 import { ReleaseError } from "../services/release-service.ts";
+import { createApprovalRoutes } from "./approval-routes.ts";
+import { readJson, sendJson } from "./http-utils.ts";
 
-async function readJson(request: IncomingMessage): Promise<unknown> {
-  const chunks: Buffer[] = [];
-  for await (const chunk of request) chunks.push(Buffer.from(chunk));
-  const body = Buffer.concat(chunks).toString("utf8");
-  return body ? JSON.parse(body) : {};
-}
+type RouterDependencies = {
+  releaseService: ReleaseService;
+  releaseRepository: ReleaseRepository;
+  approvalWorkflow: ApprovalWorkflowService;
+  auditRepository: AuditRepository;
+};
 
-function sendJson(response: ServerResponse, status: number, body: unknown): void {
-  response.writeHead(status, { "content-type": "application/json; charset=utf-8" });
-  response.end(JSON.stringify(body));
-}
+export function createRouter(dependencies: RouterDependencies) {
+  const approvalRoutes = createApprovalRoutes({
+    workflow: dependencies.approvalWorkflow,
+    releases: dependencies.releaseRepository,
+    audit: dependencies.auditRepository,
+  });
 
-export function createRouter(releases: ReleaseService) {
   return async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
     try {
       const url = new URL(request.url ?? "/", "http://localhost");
 
       if (request.method === "GET" && url.pathname === "/api/releases") {
-        sendJson(response, 200, { releases: await releases.list() });
+        sendJson(response, 200, { releases: await dependencies.releaseService.list() });
         return;
       }
 
       if (request.method === "POST" && url.pathname === "/api/releases") {
-        const body = (await readJson(request)) as Record<string, unknown>;
-        const release = await releases.create({
+        const body = await readJson(request);
+        const release = await dependencies.releaseService.create({
           service: String(body.service ?? ""),
           version: String(body.version ?? ""),
           owner: String(body.owner ?? ""),
@@ -35,11 +41,7 @@ export function createRouter(releases: ReleaseService) {
         return;
       }
 
-      const promotion = url.pathname.match(/^\/api\/releases\/([^/]+)\/promote$/);
-      if (request.method === "POST" && promotion?.[1]) {
-        sendJson(response, 200, { release: await releases.promote(promotion[1]) });
-        return;
-      }
+      if (await approvalRoutes(request, response, url)) return;
 
       sendJson(response, 404, { error: "Not found" });
     } catch (error) {
@@ -48,8 +50,12 @@ export function createRouter(releases: ReleaseService) {
         sendJson(response, status, { error: error.message });
         return;
       }
+      if (error instanceof SyntaxError || error instanceof TypeError) {
+        sendJson(response, 400, { error: error.message });
+        return;
+      }
+      console.error(error);
       sendJson(response, 500, { error: "Unexpected error" });
     }
   };
 }
-
